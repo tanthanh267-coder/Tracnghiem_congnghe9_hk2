@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIẢI MÃ BÍ MẬT ĐỀ CƯƠNG CÔNG NGHỆ 9 HK2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Lexend', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .timer-bar {
+            transition: width 1s linear;
+        }
+
+        .correct { background-color: #10B981 !important; color: white; }
+        .wrong { background-color: #EF4444 !important; color: white; }
+        .correct-border { border: 3px solid #10B981 !important; }
+        .wrong-border { border: 3px solid #EF4444 !important; }
+
+        @keyframes bounce-in {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop { animation: bounce-in 0.4s cubic-bezier(0.17, 0.67, 0.83, 0.67); }
+    </style>
+</head>
+<body>
+
+    <div id="game-container" class="w-full max-w-3xl glass-card p-6 md:p-8 animate-pop">
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center">
+            <div class="mb-6">
+                <i class="fas fa-bolt text-yellow-400 text-6xl mb-4"></i>
+                <h1 class="text-3xl md:text-4xl font-bold text-indigo-900 mb-2">GIẢI MÃ BÍ MẬT</h1>
+                <h2 class="text-xl md:text-2xl font-semibold text-indigo-600">ĐỀ CƯƠNG CÔNG NGHỆ 9 HK2</h2>
+            </div>
+            <p class="text-gray-600 mb-8">Bạn có 26 thử thách đang chờ đợi. Hãy sẵn sàng!</p>
+            <button onclick="startGame()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-10 rounded-full text-xl transition-all transform hover:scale-105 shadow-lg">
+                BẮT ĐẦU NGAY
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <div class="text-indigo-800 font-bold">Câu hỏi: <span id="current-index">1</span>/26</div>
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-clock text-orange-500"></i>
+                    <span id="timer-text" class="font-mono font-bold text-xl text-orange-500">40s</span>
+                </div>
+            </div>
+
+            <!-- Timer Bar -->
+            <div class="w-full bg-gray-200 h-2 rounded-full mb-6 overflow-hidden">
+                <div id="timer-bar" class="timer-bar bg-orange-500 h-full w-full"></div>
+            </div>
+
+            <div id="question-content" class="mb-8">
+                <!-- Question text & options will be injected here -->
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 mt-6">
+                <button onclick="showHint()" class="flex items-center space-x-2 text-amber-600 hover:text-amber-700 font-medium">
+                    <i class="fas fa-lightbulb"></i> <span>Xem gợi ý</span>
+                </button>
+                <div id="hint-box" class="hidden text-sm bg-amber-50 border-l-4 border-amber-400 p-3 italic text-gray-700 w-full md:w-auto"></div>
+                <button id="next-btn" onclick="nextQuestion()" class="hidden bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded-lg transition-all">
+                    Câu tiếp theo <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center">
+            <h2 class="text-3xl font-bold text-indigo-900 mb-4">HOÀN THÀNH!</h2>
+            <div class="text-6xl mb-6">🏆</div>
+            <p class="text-xl mb-2">Điểm số của bạn:</p>
+            <div id="final-score" class="text-5xl font-black text-indigo-600 mb-8">0/26</div>
+            <button onclick="location.reload()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full transition-all">
+                Chơi lại
+            </button>
+        </div>
+    </div>
+
+    <!-- Audio Effects (Using standard browser beeps if needed, but for web we use Synth) -->
+    <script>
+        const quizData = [
+            // PART I: 16 Multiple Choice
+            { q: "Ý nghĩa quan trọng nhất của việc tính toán chi phí cho mạng điện trong nhà là gì?", a: ["Dự trù kinh phí để tránh phát sinh chi phí đột xuất và lãng phí.", "Lựa chọn nhà thầu thi công uy tín nhất.", "Đảm bảo chất lượng vật liệu tốt nhất trên thị trường.", "Rút ngắn thời gian lắp đặt mạng điện."], c: 0, h: "Tính toán giúp bạn kiểm soát túi tiền và không bị bất ngờ khi mua sắm." },
+            { q: "Bước đầu tiên trong quy trình tính toán chi phí cho mạng điện trong nhà là gì?", a: ["Nghiên cứu sơ đồ lắp đặt.", "Lập bảng kê số lượng thiết bị, vật liệu.", "Khảo giá thị trường.", "Tính thành tiền và tổng chi phí."], c: 0, h: "Phải biết nhà lắp gì thì mới tính được tiền." },
+            { q: "Hạng mục nào sau đây KHÔNG thuộc chi phí vật liệu trong bảng dự trù kinh phí?", a: ["Chi phí nhân công.", "Dây dẫn điện.", "Ống luồn dây điện.", "Băng keo điện."], c: 0, h: "Vật liệu là đồ vật, còn 'con người' là hạng mục khác." },
+            { q: "Mục đích chính của việc lập bảng kê số lượng thiết bị, vật liệu là gì?", a: ["Để xác định tổng thời gian thi công.", "Để có cơ sở lựa chọn màu sắc thiết bị phù hợp.", "Để liệt kê chi tiết các thành phần cần mua và sử dụng.", "Để quyết định số lượng thợ điện cần thiết."], c: 2, h: "Giúp bạn không mua thừa hoặc thiếu đồ." },
+            { q: "Tại sao việc khảo giá thị trường lại quan trọng khi lập bảng dự trù kinh phí?", a: ["Để mua được sản phẩm với giá thấp nhất.", "Để có thông tin giá cả chính xác và lựa chọn nhà cung cấp tối ưu.", "Để biết các loại thiết bị điện mới nhất.", "Để so sánh giá giữa các loại công tắc và ổ cắm."], c: 1, h: "Giá cả biến động, cần thông tin thực tế để chuẩn bị ngân sách." },
+            { q: "Mạch điện có 2 công tắc (15k/cái), 1 ổ cắm (20k), 1 aptomat (30k). Tổng chi phí thiết bị là:", a: ["65.000 VNĐ", "80.000 VNĐ", "95.000 VNĐ", "100.000 VNĐ"], c: 1, h: "(2 * 15) + 20 + 30 = ?" },
+            { q: "Phát hiện dây dẫn bị sờn vỏ cách điện khi lắp đặt, bạn xử lí như thế nào?", a: ["Tiếp tục lắp đặt và ghi chú lại.", "Dùng băng keo điện cách điện kĩ lưỡng.", "Cắt bỏ đoạn dây bị sờn và thay bằng đoạn mới.", "Bỏ qua vì lỗi nhỏ."], c: 2, h: "An toàn là trên hết, tốt nhất là thay mới đoạn hỏng." },
+            { q: "Dụng cụ dùng để kiểm tra xem có điện trong mạch hay không một cách an toàn?", a: ["Kìm điện.", "Tua vít.", "Bút thử điện.", "Thước đo."], c: 2, h: "Vật dụng quen thuộc của thợ điện để 'thử' điện." },
+            { q: "Mạch đèn cầu thang điển hình sử dụng loại công tắc nào?", a: ["Công tắc hai cực.", "Công tắc ba cực.", "Công tắc bốn cực.", "Công tắc nhấn nhả."], c: 1, h: "Loại công tắc có 3 chốt nối dây." },
+            { q: "Tại sao việc kiểm tra thông mạch là bước quan trọng trước khi vận hành?", a: ["Đảm bảo thiết bị màu sắc đồng nhất.", "Đảm bảo mạch không bị hở hoặc ngắn mạch gây nguy hiểm.", "Xác định công suất tiêu thụ.", "Kiểm tra độ bền dây dẫn."], c: 1, h: "Tránh nổ hoặc chập điện khi vừa cắm nguồn." },
+            { q: "Đặc điểm nổi bật của nghề kĩ sư điện là gì?", a: ["Trực tiếp sửa chữa mạch đơn giản.", "Nghiên cứu, thiết kế và giám sát hệ thống phức tạp.", "Vận hành máy móc công nghiệp.", "Tư vấn bán hàng gia dụng."], c: 1, h: "Kỹ sư thường làm công việc trí óc, thiết kế và quản lý." },
+            { q: "Yêu cầu phẩm chất đặc biệt quan trọng đối với người thợ điện?", a: ["Giao tiếp tốt.", "Cẩn thận, tỉ mỉ và tuân thủ quy tắc an toàn.", "Sáng tạo liên tục.", "Nhanh nhẹn tháo vát."], c: 1, h: "Làm việc với điện rất nguy hiểm nên cần sự chính xác tuyệt đối." },
+            { q: "Đối tượng lao động chính của người thợ điện dân dụng là gì?", a: ["Nhà máy thủy điện.", "Hệ thống, thiết bị điện trong công trình dân dụng.", "Robot công nghiệp.", "Mạng máy tính."], c: 1, h: "Làm việc trong nhà ở, văn phòng..." },
+            { q: "Tại sao việc tự đánh giá bản thân với ngành nghề là bước quan trọng?", a: ["Để chọn nghề lương cao nhất.", "Được người khác công nhận.", "Giúp lựa chọn nghề phù hợp sở thích, năng lực để thành công.", "Theo kịp bạn bè."], c: 2, h: "Hợp nghề thì mới bền lâu và hạnh phúc." },
+            { q: "Học sinh thích tìm hiểu nguyên lí, tư duy logic tốt sẽ phù hợp nghề nào nhất?", a: ["Kĩ sư điện.", "Thợ điện dân dụng.", "Người bán hàng thiết bị.", "Công nhân vận hành."], c: 0, h: "Nghiên cứu nguyên lý và tư duy sâu là tố chất của kỹ sư." },
+            { q: "Trong bối cảnh 4.0, ngành điện có triển vọng như thế nào?", a: ["Giảm dần vai trò.", "Phát triển mạnh với điện thông minh, năng lượng tái tạo.", "Duy trì ổn định không đột phá.", "Chỉ tập trung nhà máy lớn."], c: 1, h: "Xu hướng nhà thông minh và năng lượng sạch đang lên ngôi." },
+            
+            // Add remaining MCQs (from text context)
+            { q: "Yếu tố quan trọng nhất cần cân nhắc khi chọn nghề điện?", a: ["Mức lương cao.", "Sự nổi tiếng.", "Sở thích, năng lực và sức khỏe bản thân.", "Ý kiến bạn bè."], c: 2, h: "Chính bản thân bạn là người làm việc đó." },
+            { q: "Trong mạng điện gia đình, tại sao dây pha thường nối qua cầu chì?", a: ["Tiết kiệm dây.", "Dây pha điện áp cao cần bảo vệ.", "Dây trung tính không có điện.", "Đảm bảo an toàn, ngắt điện ở dây pha sẽ an toàn hơn."], c: 3, h: "Khi tắt công tắc/cầu chì ở dây pha, thiết bị không còn điện áp nguy hiểm." },
+            { q: "Sau khi nối dây nguồn và dây đèn trong mạch cầu thang, bước tiếp theo là?", a: ["Kiểm tra mạch điện.", "Nối dây trung gian giữa hai công tắc 3 cực.", "Cấp điện.", "Lắp hộp nối dây."], c: 1, h: "Cần kết nối 2 công tắc lại với nhau trước." },
+            { q: "Muốn bóng đèn sáng yếu hơn khi dùng biến trở, ta cần?", a: ["Giảm điện trở.", "Tăng điện trở.", "Giữ nguyên.", "Thay biến trở mới."], c: 1, h: "Điện trở càng lớn, dòng điện càng nhỏ, đèn càng tối." },
+
+            // PART II: 6 True/False (Multi-part)
+            { type: "tf", q: "Kiểm tra mạch điện sau khi lắp đặt:", parts: [
+                { text: "Luôn kiểm tra thông mạch bằng bút thử điện.", correct: false },
+                { text: "Các mối nối dây phải được bọc cách điện cẩn thận.", correct: true },
+                { text: "Kiểm tra kỹ giúp phát hiện sớm các lỗi, đảm bảo an toàn.", correct: true },
+                { text: "Nếu dây hở, cần cấp điện ngay để xem có chập cháy không.", correct: false }
+            ], h: "Bút thử điện không dùng đo thông mạch; tuyệt đối không cấp điện khi dây hở." },
+            { type: "tf", q: "Về chi phí lắp đặt mạng điện trong nhà:", parts: [
+                { text: "Tổng chi phí bao gồm chi phí vật liệu và nhân công.", correct: true },
+                { text: "Chi phí nhân công thường tính theo số lượng thiết bị lắp đặt.", correct: true },
+                { text: "Vật liệu 1.2tr + nhân công 0.8tr = 2tr tổng.", correct: true },
+                { text: "Mua hàng tại nơi uy tín có hóa đơn không ảnh hưởng chi phí.", correct: false }
+            ], h: "Nơi uy tín thường có giá chuẩn nhưng có thể khác biệt so với hàng trôi nổi." },
+            { type: "tf", q: "Về mạch điều khiển độ sáng đèn:", parts: [
+                { text: "Chiết áp (dimmer) dùng để thay đổi độ sáng.", correct: true },
+                { text: "Giảm điện trở chiết áp thì đèn sáng yếu hơn.", correct: false },
+                { text: "Mạch này thường dùng bóng sợi đốt thông thường.", correct: true },
+                { text: "Giúp tiết kiệm điện đáng kể ở mọi mức độ sáng.", correct: false }
+            ], h: "Giảm điện trở thì dòng tăng -> đèn sáng hơn; hiệu quả tiết kiệm tùy loại bóng." },
+            { type: "tf", q: "Quy trình lắp mạch chiếu sáng đơn giản:", parts: [
+                { text: "Bước đầu là nối nguồn để thử thiết bị.", correct: false },
+                { text: "Công tắc 2 cực mắc vào dây pha, nối tiếp bóng đèn.", correct: true },
+                { text: "Sau khi lắp cần kiểm tra lại bằng bút thử điện.", correct: true },
+                { text: "Mối nối phải bọc cách điện để tránh giật.", correct: true }
+            ], h: "Phải lắp xong mới nối nguồn; công tắc luôn nằm trên dây pha." },
+            { type: "tf", q: "Nguyên lí hoạt động thiết bị bảo vệ:", parts: [
+                { text: "Cầu chì mắc song song với thiết bị bảo vệ.", correct: false },
+                { text: "Aptomat tự ngắt khi quá tải hoặc ngắn mạch.", correct: true },
+                { text: "Dây chì phải có tiết diện lớn hơn dây dẫn chính.", correct: false },
+                { text: "Khi cầu chì đứt, thay dây cùng trị số định mức.", correct: true }
+            ], h: "Bảo vệ phải mắc nối tiếp; dây chì phải yếu hơn dây chính để chảy trước." },
+            { type: "tf", q: "Yêu cầu đối với người thợ điện:", parts: [
+                { text: "Cần kiến thức vững về nguyên lí và an toàn điện.", correct: true },
+                { text: "Kĩ năng làm việc nhóm không quan trọng.", correct: false },
+                { text: "Thái độ cẩn trọng, tỉ mỉ là phẩm chất cần thiết.", correct: true },
+                { text: "Thợ điện không cần biết đọc sơ đồ mạch điện.", correct: false }
+            ], h: "Làm việc nhóm rất quan trọng trong thi công; sơ đồ là 'bản đồ' của thợ điện." }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        let timeLeft = 40;
+        let timerId = null;
+        let canAnswer = true;
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionContent = document.getElementById('question-content');
+        const currentIndexEl = document.getElementById('current-index');
+        const timerText = document.getElementById('timer-text');
+        const timerBar = document.getElementById('timer-bar');
+        const nextBtn = document.getElementById('next-btn');
+        const hintBox = document.getElementById('hint-box');
+        const finalScoreEl = document.getElementById('final-score');
+
+        // Play Sound function using Web Audio API
+        function playSound(type) {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            if (type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+                osc.frequency.exponentialRampToValueAtTime(1046.50, ctx.currentTime + 0.1); // C6
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.3);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(110, ctx.currentTime); // A2
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.3);
+            } else if (type === 'tick') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(800, ctx.currentTime);
+                gain.gain.setValueAtTime(0.02, ctx.currentTime);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.05);
+            }
+        }
+
+        function startGame() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function startTimer() {
+            timeLeft = 40;
+            updateTimerUI();
+            clearInterval(timerId);
+            timerId = setInterval(() => {
+                timeLeft--;
+                updateTimerUI();
+                if (timeLeft <= 5) playSound('tick');
+                if (timeLeft <= 0) {
+                    clearInterval(timerId);
+                    handleTimeUp();
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            timerText.innerText = timeLeft + "s";
+            const percent = (timeLeft / 40) * 100;
+            timerBar.style.width = percent + "%";
+            if (timeLeft <= 10) {
+                timerBar.classList.remove('bg-orange-500');
+                timerBar.classList.add('bg-red-500');
+            } else {
+                timerBar.classList.remove('bg-red-500');
+                timerBar.classList.add('bg-orange-500');
+            }
+        }
+
+        function loadQuestion() {
+            canAnswer = true;
+            nextBtn.classList.add('hidden');
+            hintBox.classList.add('hidden');
+            hintBox.innerText = "";
+            currentIndexEl.innerText = currentIndex + 1;
+            
+            const data = quizData[currentIndex];
+            let html = `<h3 class="text-xl font-semibold text-gray-800 mb-6">${data.q}</h3>`;
+
+            if (data.type === 'tf') {
+                html += `<div class="space-y-4">`;
+                data.parts.forEach((part, pIdx) => {
+                    html += `
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-3 border rounded-xl bg-white gap-3">
+                            <span class="text-gray-700 flex-1">${pIdx + 1}. ${part.text}</span>
+                            <div class="flex space-x-2" id="tf-group-${pIdx}">
+                                <button onclick="checkTF(${pIdx}, true)" class="tf-btn px-4 py-1 rounded border-2 border-green-500 text-green-600 font-bold hover:bg-green-50 transition-colors">ĐÚNG</button>
+                                <button onclick="checkTF(${pIdx}, false)" class="tf-btn px-4 py-1 rounded border-2 border-red-500 text-red-600 font-bold hover:bg-red-50 transition-colors">SAI</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+                html += `<div id="tf-feedback" class="mt-4 text-center font-bold text-indigo-600"></div>`;
+            } else {
+                html += `<div class="grid grid-cols-1 gap-3">`;
+                data.a.forEach((opt, idx) => {
+                    html += `
+                        <button onclick="checkMCQ(${idx})" class="mcq-btn text-left p-4 rounded-xl border-2 border-gray-100 hover:border-indigo-300 hover:bg-indigo-50 transition-all flex items-center">
+                            <span class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold mr-4">${String.fromCharCode(65 + idx)}</span>
+                            <span class="text-gray-700">${opt}</span>
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            questionContent.innerHTML = html;
+            startTimer();
+        }
+
+        function checkMCQ(idx) {
+            if (!canAnswer) return;
+            canAnswer = false;
+            clearInterval(timerId);
+
+            const data = quizData[currentIndex];
+            const btns = document.querySelectorAll('.mcq-btn');
+            
+            if (idx === data.c) {
+                btns[idx].classList.add('correct', 'correct-border');
+                playSound('correct');
+                score++;
+            } else {
+                btns[idx].classList.add('wrong', 'wrong-border');
+                btns[data.c].classList.add('correct', 'correct-border');
+                playSound('wrong');
+            }
+            nextBtn.classList.remove('hidden');
+        }
+
+        let tfAnswers = [null, null, null, null];
+        function checkTF(partIdx, userVal) {
+            if (!canAnswer) return;
+            const data = quizData[currentIndex];
+            const group = document.getElementById(`tf-group-${partIdx}`);
+            const btns = group.querySelectorAll('.tf-btn');
+            
+            // Disable buttons in this group
+            btns.forEach(b => b.disabled = true);
+            
+            const isCorrect = data.parts[partIdx].correct === userVal;
+            tfAnswers[partIdx] = isCorrect;
+
+            if (isCorrect) {
+                btns[userVal ? 0 : 1].classList.add('correct');
+                playSound('correct');
+            } else {
+                btns[userVal ? 0 : 1].classList.add('wrong');
+                btns[userVal ? 1 : 0].classList.add('correct'); // Highlight the right one
+                playSound('wrong');
+            }
+
+            // Check if all TF parts are answered
+            if (tfAnswers.every(v => v !== null)) {
+                canAnswer = false;
+                clearInterval(timerId);
+                const correctCount = tfAnswers.filter(v => v === true).length;
+                document.getElementById('tf-feedback').innerText = `Bạn trả lời đúng ${correctCount}/4 ý!`;
+                if (correctCount === 4) score++; // Only full correct counts for point in this simple logic, or adjust as needed
+                nextBtn.classList.remove('hidden');
+                tfAnswers = [null, null, null, null];
+            }
+        }
+
+        function handleTimeUp() {
+            canAnswer = false;
+            const data = quizData[currentIndex];
+            if (data.type !== 'tf') {
+                const btns = document.querySelectorAll('.mcq-btn');
+                btns[data.c].classList.add('correct', 'correct-border');
+            }
+            playSound('wrong');
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showHint() {
+            const data = quizData[currentIndex];
+            hintBox.innerText = "Gợi ý: " + data.h;
+            hintBox.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            finalScoreEl.innerText = `${score}/26`;
+        }
+
+        // Initialize prevent accidental close
+        window.onbeforeunload = function() {
+            return "Bạn có chắc muốn rời khỏi trò chơi?";
+        };
+    </script>
+</body>
+</html>
